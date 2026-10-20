@@ -14,9 +14,19 @@ $F = \{\text{proveedor, insumo} \to \text{precio},\
 \text{proveedor} \to \text{nombre}\}$. Una forma de partirla sin perder
 dependencias es:
 
-```text
-R1(proveedor, insumo, precio)
-R2(proveedor, nombre)
+```mermaid
+erDiagram
+    R1 }o--|| R2 : proveedor
+
+    R1 {
+        string proveedor PK, FK
+        string insumo PK
+        decimal precio
+    }
+    R2 {
+        string proveedor PK
+        string nombre
+    }
 ```
 
 Además, como la intersección `proveedor` es clave de $R_2$, no se pierde
@@ -53,10 +63,23 @@ dependencia transitiva (`legajo` $\to$ `salario`), por lo que no está en 3FN.
 
 Se la descompone en:
 
-```text
-T1(legajo, nombre, categoria)      F1 = {legajo → nombre, legajo → categoria}
-T2(categoria, salario)             F2 = {categoria → salario}
+```mermaid
+erDiagram
+    T1 }o--|| T2 : categoria
+
+    T1 {
+        int legajo PK
+        string nombre
+        string categoria FK
+    }
+    T2 {
+        string categoria PK
+        decimal salario
+    }
 ```
+
+- $F_1 = \{\text{legajo} \to \text{nombre},\ \text{legajo} \to \text{categoria}\}$
+- $F_2 = \{\text{categoria} \to \text{salario}\}$
 
 Como $T_1 \cap T_2 = \{\text{categoria}\}$ y `categoria` es clave de $T_2$, la
 descomposición es sin pérdida de información. Tampoco pierde dependencias.
@@ -165,6 +188,49 @@ un valor multivaluado); la de la derecha sí:
 Una relación está en **2FN** si y solo si está en 1FN y todo atributo no clave
 depende funcionalmente de **toda** la clave (no hay dependencias parciales).
 
+Una **dependencia parcial** es una DF $X \to A$ donde $X$ es un subconjunto
+propio de una clave candidata y $A$ es un atributo no primo (no pertenece a
+ninguna clave candidata). Por lo tanto, solo puede haber violaciones de 2FN
+cuando la clave es **compuesta**: si toda clave candidata tiene un único
+atributo, la relación en 1FN ya está en 2FN.
+
+**Ejemplo.** $I(\text{alumno, materia, nombre\_alumno, nota})$ con
+$F = \{\text{alumno, materia} \to \text{nota},\ \text{alumno} \to
+\text{nombre\_alumno}\}$ y clave `(alumno, materia)`. El atributo
+`nombre_alumno` depende solo de `alumno`, que es una parte de la clave, por lo
+que **no está en 2FN**:
+
+| alumno | materia | nombre_alumno | nota |
+| ------ | ------- | ------------- | ---- |
+| 10     | BD      | Ana           | 8    |
+| 10     | SO      | Ana           | 7    |
+| 11     | BD      | Luis          | 9    |
+
+Esto produce redundancia (el nombre de Ana se repite en cada materia) y
+anomalías: si Ana cambia de nombre hay que modificar varias filas, y no se
+puede registrar a un alumno que todavía no cursó ninguna materia.
+
+**Solución.** Se separa cada dependencia parcial en su propia tabla, con el
+determinante como clave:
+
+```mermaid
+erDiagram
+    I1 }o--|| I2 : alumno
+
+    I1 {
+        int alumno PK, FK
+        string materia PK
+        int nota
+    }
+    I2 {
+        int alumno PK
+        string nombre_alumno
+    }
+```
+
+con $I_1 \cap I_2 = \{\text{alumno}\} \to I_2$. La descomposición es sin
+pérdida de información ni de dependencias, y ambas tablas están en 2FN.
+
 ### 4.3. Tercera forma normal (3FN)
 
 Una relación está en **3FN** si y solo si está en 2FN y todo atributo no clave
@@ -182,9 +248,19 @@ $F = \{\text{legajo} \to \text{nombre},\ \text{legajo} \to \text{categoria},\
 dependencia parcial (`legajo` determina a `nombre` por sí solo) y también
 transitiva: **no está en 2FN ni en 3FN**. Se descompone en:
 
-```text
-T1(legajo, nombre, categoria)
-T2(categoria, salario)
+```mermaid
+erDiagram
+    T1 }o--|| T2 : categoria
+
+    T1 {
+        int legajo PK
+        string nombre
+        string categoria FK
+    }
+    T2 {
+        string categoria PK
+        decimal salario
+    }
 ```
 
 con $T_1 \cap T_2 = \{\text{categoria}\} \to T_2$. La descomposición es sin
@@ -199,16 +275,38 @@ excepción "o $A$ es un miembro de una clave candidata".
 **Ejemplo.** Retomando las reglas de negocio de vendedores y gerentes, una
 buena descomposición es:
 
-```text
-R1(vend_id, vend_nbr, ger_id)
-R2(ger_id, ger_nbr)
-R3(prod_nbr, prod_desc)
-R4(ger_id, prod_nbr, vend_id)      F4 = {ger_id, prod_nbr → vend_id, vend_id → ger_id}
+```mermaid
+erDiagram
+    R1 }o--|| R2 : gerente_id
+    R4 }o--|| R1 : vendedor_id
+    R4 }o--|| R2 : gerente_id
+    R4 }o--|| R3 : producto_numero
+
+    R1 {
+        string vendedor_id PK
+        string vendedor_nombre
+        string gerente_id FK
+    }
+    R2 {
+        string gerente_id PK
+        string gerente_nombre
+    }
+    R3 {
+        string producto_numero PK
+        string producto_descripcion
+    }
+    R4 {
+        string gerente_id PK, FK
+        string producto_numero PK, FK
+        string vendedor_id FK
+    }
 ```
 
-$R_4$ está en **3FN**, a pesar de que `vend_id` no es clave y `vend_id` $\to$
-`ger_id` vale en $R_4$, porque `ger_id` es miembro de una clave. Pero **no está
-en FNBC**, ya que el antecedente de `vend_id` $\to$ `ger_id` no es superclave.
+Con $F_4 = \{\text{gerente\_id, producto\_numero} \to \text{vendedor\_id},\ \text{vendedor\_id} \to \text{gerente\_id}\}$.
+
+$R_4$ está en **3FN**, a pesar de que `vendedor_id` no es clave y `vendedor_id` $\to$
+`gerente_id` vale en $R_4$, porque `gerente_id` es miembro de una clave. Pero **no está
+en FNBC**, ya que el antecedente de `vendedor_id` $\to$ `gerente_id` no es superclave.
 
 Y no se resuelven todas las anomalías. Si el vendedor 2 pasa del gerente 19 al
 gerente 4 y conserva el producto 3, en $R_1$ la fila `(2, 'pepe', 19)` pasa a
@@ -267,9 +365,18 @@ las dos) y **no posee dependencias multivaluadas no triviales**.
 
 `CURSOS(nom_curso, profesor, libro)` se descompone en:
 
-```text
-CURSOS(nom_curso, profesor)
-BIBLIOGRAFIA(nom_curso, libro)
+```mermaid
+erDiagram
+    CURSOS }o--o{ BIBLIOGRAFIA : nom_curso
+
+    CURSOS {
+        string nom_curso PK
+        string profesor PK
+    }
+    BIBLIOGRAFIA {
+        string nom_curso PK
+        string libro PK
+    }
 ```
 
 ### 4.6. Quinta forma normal (5FN)
@@ -341,24 +448,33 @@ deseada, verificando en cada paso que la partición sea sin pérdida de
 información (la intersección contiene una clave de alguna de las partes) y, si
 es posible, sin pérdida de dependencias.
 
-**Ejemplo.** Sea $F = \{\text{empid, fecha\_inicio} \to \text{proynro,
-fecha\_fin};\ \text{empid} \to \text{empnombre, tenro, oficnro, proynro,
-deptnro};\ \text{tenro} \to \text{oficnro};\ \text{proynro} \to
-\text{proynombre, fecha\_inicio, fecha\_fin};\ \text{deptnro} \to
-\text{deptnombre, mgrid};\ \text{mgrid} \to \text{deptnro}\}$.
+**Ejemplo.** Sea una relación de empleados, proyectos y departamentos, con
+los atributos $A$ a $L$ (se omite la $F$ para no confundirla con el conjunto de
+dependencias):
 
-- **Tabla 1:** `(empid, fecha_inicio, ...)` tiene una clave compuesta que hay
-  que separar según las DF que involucran a un componente individual de la
-  clave en su lado izquierdo (dependencia parcial). Se empieza por otra tabla
-  con un solo atributo como antecedente.
-- **Tabla 2:** dadas `empid` $\to$ `empnombre, tenro, oficnro, proynro, deptnro`
-  y `tenro` $\to$ `oficnro`, hay que eliminar los lados derechos redundantes que
-  provocan la dependencia transitiva (`oficnro`) y ponerlos en otra tabla:
-  - Tabla 2a: `(empid, empnombre, tenro, proynro, deptnro)`
-  - Tabla 2b: `(tenro, oficnro)`
-- **Tabla 3:** `(proynro, proynombre, fecha_inicio, fecha_fin)`
-- **Tabla 4:** `(deptnro, deptnombre, mgrid)` (también vale
-  `mgrid` $\to$ `deptnro`).
+| Letra | Atributo              | Letra | Atributo              |
+| ----- | --------------------- | ----- | --------------------- |
+| $A$   | `empleado_id`         | $H$   | `oficina_nro`         |
+| $B$   | `fecha_inicio`        | $I$   | `proyecto_nombre`     |
+| $C$   | `proyecto_nro`        | $J$   | `departamento_nro`    |
+| $D$   | `fecha_fin`           | $K$   | `departamento_nombre` |
+| $E$   | `empleado_nombre`     | $L$   | `gerente_id`          |
+| $G$   | `telefono_nro`        |       |                       |
+
+Las dependencias son
+$F = \{AB \to CD;\ A \to CEGHJ;\ G \to H;\ C \to BDI;\ J \to KL;\ L \to J\}$.
+
+- **Tabla 1:** $(A, B, \dots)$ tiene una clave compuesta que hay que separar
+  según las DF que involucran a un componente individual de la clave en su
+  lado izquierdo (dependencia parcial). Se empieza por otra tabla con un solo
+  atributo como antecedente.
+- **Tabla 2:** dadas $A \to CEGHJ$ y $G \to H$, hay que eliminar los lados
+  derechos redundantes que provocan la dependencia transitiva ($H$) y ponerlos
+  en otra tabla:
+  - Tabla 2a: $(A, C, E, G, J)$
+  - Tabla 2b: $(G, H)$
+- **Tabla 3:** $(C, B, D, I)$
+- **Tabla 4:** $(J, K, L)$ (también vale $L \to J$).
 
 ### 5.2. Ejemplo paso a paso
 
@@ -387,12 +503,34 @@ son determinados por nada, y $ABD^+ = ABCDEF$).
 
 **Resultado:**
 
-```text
-R1   = (A, C, E)     F1   = {AC → E}
-R21  = (A, B, C)     F21  = {AB → C}
-R221 = (A, D, F)     F221 = {AD → F}
-R222 = (A, B, D)     F222 = {triviales}
+```mermaid
+erDiagram
+    R1 {
+        string A PK
+        string C PK
+        string E
+    }
+    R21 {
+        string A PK
+        string B PK
+        string C
+    }
+    R221 {
+        string A PK
+        string D PK
+        string F
+    }
+    R222 {
+        string A PK
+        string B PK
+        string D PK
+    }
 ```
+
+- $F_1 = \{AC \to E\}$
+- $F_{21} = \{AB \to C\}$
+- $F_{221} = \{AD \to F\}$
+- $F_{222} = \{\text{triviales}\}$
 
 > El orden importa. Si se empieza con $AB \to C$, quedan $(A, B, C)$ y
 > $(A, B, D, E, F)$ y se **pierde** $AC \to E$; por eso se prueba empezar con
@@ -423,11 +561,28 @@ dependencias:
 **Ejemplo.** $R = (A, B, C, D, E, F)$ y $F = \{AB \to C;\ AD \to F;\ AC \to E\}$,
 que ya es minimal, con clave $ABD$. Con cada dependencia se arma una tabla:
 
-```text
-R1 = (A, C, E)     F1 = {AC → E}
-R2 = (A, B, C)     F2 = {AB → C}
-R3 = (A, D, F)     F3 = {AD → F}
+```mermaid
+erDiagram
+    R1 {
+        string A PK
+        string C PK
+        string E
+    }
+    R2 {
+        string A PK
+        string B PK
+        string C
+    }
+    R3 {
+        string A PK
+        string D PK
+        string F
+    }
 ```
+
+- $F_1 = \{AC \to E\}$
+- $F_2 = \{AB \to C\}$
+- $F_3 = \{AD \to F\}$
 
 Y como la clave original no quedó en ninguna, se agrega $R_4 = (A, B, D)$, que
 tiene solo dependencias triviales.

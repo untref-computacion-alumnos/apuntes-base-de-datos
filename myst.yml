@@ -36,6 +36,8 @@ project:
             - file: contenidos/materiales/ejercicios/ejercicio-7.md
             - file: contenidos/materiales/ejercicios/ejercicio-8.md
             - file: contenidos/materiales/ejercicios/ejercicio-9.md
+            - file: contenidos/materiales/ejercicios/metodo-normalizacion.md
+            - file: contenidos/materiales/ejercicios/instructivo-formas-normales.md
         - title: Trabajos Prácticos
           children:
             - file: contenidos/materiales/trabajos-practicos/trabajo-practico-sakila.md

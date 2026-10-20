@@ -57,7 +57,105 @@ una fecha dada entre un cliente y un vehículo, registrándose el período de
 alquiler en días y el precio del servicio. Se considera que en una misma fecha
 no se puede alquilar más de una vez el mismo vehículo al mismo cliente.
 
-## Resolución del ejercicio 5
+## Resoluciones
+
+En todos los casos los atributos se identifican por su valor "natural" (nombre,
+documento, fecha, etc.), porque no se agregan ID. Las DF que dependen de una
+interpretación del enunciado se aclaran como **supuesto**.
+
+### Ejercicio 1
+
+Atributos: `anio` (identifica al campeonato), `grupo`, `equipo`, `jugador`,
+`capitan`, `director_tecnico`, `equipo_local`, `equipo_visitante`, `estadio`,
+`fecha`, `ganador`, `posicion`.
+
+Dependencias funcionales:
+
+- `fecha` $\to$ `anio` (cada fecha pertenece a un único campeonato).
+- `equipo, anio` $\to$ `grupo` (en cada campeonato un equipo juega en un solo
+  grupo).
+- `equipo, anio` $\to$ `capitan, director_tecnico` (**supuesto**: pueden
+  cambiar de un año a otro).
+- `jugador, anio` $\to$ `equipo` (en un campeonato un jugador juega para un
+  solo equipo).
+- `estadio, fecha` $\to$ `equipo_local, equipo_visitante, ganador` (en un
+  estadio y una fecha se juega un solo partido).
+- `equipo_local, fecha` $\to$ `estadio, equipo_visitante` y
+  `equipo_visitante, fecha` $\to$ `estadio, equipo_local` (un equipo juega a lo
+  sumo un partido por fecha).
+- `anio, grupo, posicion` $\to$ `equipo` y `anio, equipo` $\to$ `posicion`
+  (solo para los tres primeros de cada grupo).
+
+> `posicion` es un dato **derivable** (se calcula contando los partidos
+> ganados), así que podría no almacenarse. Que los dos equipos de un partido
+> sean del mismo grupo es una restricción de integridad, no una DF.
+
+### Ejercicio 2
+
+Atributos: `dni` (del usuario), `nombre`, `direccion`, `telefono`,
+`nro_carnet`, `codigo_material`, `titulo`, `autor`, `tipo_material` (libro o
+revista), `nro_ejemplar`, `fecha_prestamo`, `fecha_devolucion`.
+
+Dependencias funcionales:
+
+- `dni` $\to$ `nombre, direccion, telefono`.
+- `nro_carnet` $\to$ `dni` (y `dni` $\to$ `nro_carnet` para los usuarios que
+  tienen carnet; los que no tienen, no aparecen en los préstamos).
+- `codigo_material` $\to$ `titulo, autor, tipo_material`.
+- `codigo_material, nro_ejemplar, fecha_prestamo` $\to$ `nro_carnet,
+  fecha_devolucion` (un ejemplar se presta a una sola persona por vez).
+- `fecha_prestamo` $\to$ `fecha_devolucion` (el préstamo es por una semana: la
+  devolución se puede **calcular**).
+
+> Que las revistas no se presten (`tipo_material = 'revista'`) y que solo los
+> usuarios con carnet retiren libros son restricciones, no DF. La cantidad de
+> ejemplares disponibles se obtiene contando los ejemplares sin préstamo
+> abierto, así que no se almacena.
+
+### Ejercicio 3
+
+Atributos: `piloto`, `fecha_nacimiento`, `nacionalidad` (datos personales),
+`escuderia`, `temporada`, `categoria`, `competencia`, `circuito`, `ganador`.
+
+Dependencias funcionales:
+
+- `piloto` $\to$ `fecha_nacimiento, nacionalidad`.
+- `piloto, temporada, categoria` $\to$ `escuderia` (en una temporada y
+  categoría el piloto corre para una sola escudería).
+- `competencia, temporada` $\to$ `categoria, circuito` (cada competencia de la
+  temporada es de una categoría y se corre en un circuito).
+- `competencia, temporada` $\to$ `ganador`.
+
+> Cuántas veces ganó un piloto, en qué temporadas y en qué circuitos se obtiene
+> a partir de `ganador`; no hace falta guardarlo aparte. La participación de un
+> piloto en una competencia (`piloto, competencia, temporada`) no tiene DF: todo
+> es clave.
+
+### Ejercicio 4
+
+Atributos: `estudiante`, `profesor`, `materia`, `departamento`, `semestre`,
+`consejero`, `tel_est`, `dir_est`, `fnac_est` (teléfono, dirección y fecha de
+nacimiento del estudiante) y `tel_prof`, `dir_prof`, `fnac_prof` (ídem del
+profesor; se distinguen porque son atributos distintos).
+
+Dependencias funcionales:
+
+- `estudiante` $\to$ `tel_est, dir_est, fnac_est`.
+- `profesor` $\to$ `tel_prof, dir_prof, fnac_prof`.
+- `materia` $\to$ `profesor` (cada materia tiene un solo titular).
+- `materia` $\to$ `departamento` (el departamento que dicta la materia).
+- `estudiante, semestre` $\to$ `consejero` (el consejero puede cambiar cada
+  semestre).
+- `profesor` $\to$ `departamento` (**supuesto**: el enunciado habla de "el
+  departamento en el que es titular su consejero", o sea que un profesor es
+  titular en un solo departamento).
+
+> La inscripción `estudiante, semestre, materia` no tiene DF (un estudiante se
+> inscribe en varias materias). Que el consejero sea titular de alguna materia
+> y que al menos una de las materias sea del departamento del consejero son
+> restricciones de integridad, no DF.
+
+### Ejercicio 5
 
 Atributos: `matricula`, `marca`, `color`, `modelo`, `anio`, `nro_contrato`,
 `fecha`, `cedula` (del cliente), `periodo`, `precio`.

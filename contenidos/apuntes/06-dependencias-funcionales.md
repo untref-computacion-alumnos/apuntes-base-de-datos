@@ -6,8 +6,16 @@ Un esquema mal diseñado, con demasiados atributos en una misma tabla, produce
 redundancia y problemas al modificar los datos. Como ejemplo clásico (Korth y
 Silberschatz), sea el esquema:
 
-```text
-prestar(nombre_sucursal, activo, ciudad_sucursal, numero_prestamo, nombre_cliente, cantidad)
+```mermaid
+erDiagram
+    prestar {
+        string nombre_sucursal
+        decimal activo
+        string ciudad_sucursal
+        int numero_prestamo
+        string nombre_cliente
+        decimal cantidad
+    }
 ```
 
 Los problemas que aparecen son:
@@ -123,20 +131,20 @@ puede haber hermanos.
 
 Dado un enunciado, cada regla de negocio se traduce en una DF:
 
-| Regla de negocio                                    | Dependencia funcional                      |
-| --------------------------------------------------- | ------------------------------------------ |
-| Todo vendedor tiene uno y solo un nombre.           | `vend_id` $\to$ `vend_nombre`              |
-| Todo gerente tiene uno y solo un nombre.            | `ger_id` $\to$ `ger_nombre`                |
-| Todo producto tiene una y solo una descripción.     | `prod_nbr` $\to$ `prod_desc`               |
-| Todo gerente asigna cada producto a un solo vendedor. | `ger_id, prod_nbr` $\to$ `vend_id`       |
-| Cada vendedor trabaja para uno y solo un gerente.   | `vend_id` $\to$ `ger_id`                   |
+| Regla de negocio                                      | Dependencia funcional                                  |
+| ----------------------------------------------------- | ------------------------------------------------------ |
+| Todo vendedor tiene uno y solo un nombre.             | `vendedor_id` $\to$ `vendedor_nombre`                  |
+| Todo gerente tiene uno y solo un nombre.              | `gerente_id` $\to$ `gerente_nombre`                    |
+| Todo producto tiene una y solo una descripción.       | `producto_numero` $\to$ `producto_descripcion`         |
+| Todo gerente asigna cada producto a un solo vendedor. | `gerente_id, producto_numero` $\to$ `vendedor_id`      |
+| Cada vendedor trabaja para uno y solo un gerente.     | `vendedor_id` $\to$ `gerente_id`                       |
 
 Otro ejemplo, el de una empresa de alquiler de vehículos:
 
-- `matricula` $\to$ `marca, color, modelo, anio`
-- `cedula` $\to$ `nombre, direccion, telefono`
-- `nro_contrato` $\to$ `fecha, cedula, matricula, periodo, precio`
-- `fecha, cedula, matricula` $\to$ `nro_contrato`
+- `matricula_vehiculo` $\to$ `vehiculo_marca, vehiculo_color, vehiculo_modelo, vehiculo_anio`
+- `cedula_cliente` $\to$ `cliente_nombre, cliente_direccion, cliente_telefono`
+- `numero_contrato` $\to$ `contrato_fecha, cedula_cliente, matricula_vehiculo, contrato_periodo, contrato_precio`
+- `contrato_fecha, cedula_cliente, matricula_vehiculo` $\to$ `numero_contrato`
 
 ### 2.5. Ejemplo integrador: la orden de producción
 
@@ -157,11 +165,31 @@ Dependencias funcionales consideradas:
 
 Y las tablas en 3FN que resultan:
 
-```text
-COMP(producto, parte, cantidad)
-LISTA(parte, proveedor, precio)
-PROVEEDOR(proveedor, direccion)
-ORDEN(numero, fecha, producto)
+```mermaid
+erDiagram
+    PROVEEDOR ||--o{ LISTA : cotiza
+    COMP }o--o{ LISTA : "misma parte"
+    ORDEN }o--o{ COMP : "arma el producto"
+
+    COMP {
+        string producto PK
+        string parte PK
+        int cantidad
+    }
+    LISTA {
+        string parte PK
+        string proveedor PK, FK
+        decimal precio
+    }
+    PROVEEDOR {
+        string proveedor PK
+        string direccion
+    }
+    ORDEN {
+        int numero PK
+        date fecha
+        string producto FK
+    }
 ```
 
 Con estas tablas se puede confeccionar la orden y enviarla por correo, y la
@@ -181,8 +209,18 @@ Si se agrega una tabla de seguimiento (con un `estado`: recibida, pendiente,
 anulada, etc.) para poder reimprimir o regenerar la orden aunque cambien los
 precios o se mude el proveedor:
 
-```text
-(numero, fecha, producto, parte, cantidad, proveedor, precio, estado)
+```mermaid
+erDiagram
+    SEGUIMIENTO {
+        int numero
+        date fecha
+        string producto
+        string parte
+        int cantidad
+        string proveedor
+        decimal precio
+        string estado
+    }
 ```
 
 solo `estado` es modificable; los demás campos se cargan en el alta de la orden
@@ -379,13 +417,22 @@ encontrar un $G$ equivalente.
 
 1. **¿Toda dependencia tiene un solo atributo a la derecha?** No: $E \to AD$.
    Se descompone en $E \to A$ y $E \to D$.
-2. **¿Hay atributos extraños?** En $AC \to D$ ninguno lo es: $A^+ = AC$ (no
-   contiene a $D$) y $C^+ = C$, así que no se puede reducir el antecedente.
-3. **¿Hay dependencias redundantes?** $E \to D$ se deduce de $E \to A$,
-   $A \to C$ y $AC \to D$ (o sea, $E^+$ sin usar $E \to D$ igual contiene a
-   $D$), así que se elimina.
+2. **¿Hay atributos extraños?** En $AC \to D$ se prueba sacar $C$:
+   $A^+ = ACD$ respecto de $F$ ($A \to C$ agrega $C$ y, ya con $AC$, el propio
+   $AC \to D$ agrega $D$). Como $A^+$ contiene a $D$, $C$ **es extraño** y
+   $AC \to D$ se reemplaza por $A \to D$. (Sacar $A$ no sirve: $C^+ = C$.)
+3. **¿Hay dependencias redundantes?** Con el conjunto
+   $\{A \to C, A \to D, E \to A, E \to D, E \to H\}$, $E \to D$ se deduce de
+   $E \to A$ y $A \to D$ (sin ella, $E^+$ igual contiene a $D$), así que se
+   elimina. Las demás no: sin $A \to C$ queda $A^+ = AD$; sin $A \to D$ queda
+   $A^+ = AC$; sin $E \to A$ queda $E^+ = EH$; sin $E \to H$ queda
+   $E^+ = EACD$.
 
-Resultado: $G = \{A \to C, AC \to D, E \to A, E \to H\}$.
+Resultado: $G = \{A \to C, A \to D, E \to A, E \to H\}$.
+
+> La prueba de atributo extraño se hace con la clausura respecto del $F$
+> **completo, incluyendo la dependencia que se está reduciendo**. Calcular
+> $A^+$ sin usar $AC \to D$ (y concluir que $A^+ = AC$) es un error común.
 
 ---
 
