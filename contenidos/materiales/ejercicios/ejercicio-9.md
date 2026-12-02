@@ -4,8 +4,8 @@ title: Trabajo Práctico de Normalización
 
 # Ejercicio 9
 
-Ver los apuntes [](../../apuntes/06-dependencias-funcionales.md) y
-[](../../apuntes/07-descomposicion-y-formas-normales.md) para la teoría.
+Ver los apuntes [](../../apuntes/07-dependencias-funcionales.md) y
+[](../../apuntes/08-descomposicion-y-formas-normales.md) para la teoría.
 
 ## Consignas
 
@@ -456,7 +456,7 @@ $(1,1,1,2,2,2)$.
 ### Ejercicio 7
 
 Es el ejemplo integrador de la sección 2.5 del apunte
-[](../../apuntes/06-dependencias-funcionales.md).
+[](../../apuntes/07-dependencias-funcionales.md).
 
 **b) Dependencias funcionales:**
 
@@ -764,7 +764,7 @@ Respuestas:
 ## Preguntas de repaso de la unidad
 
 Ver la sección "Preguntas de repaso" del apunte
-[](../../apuntes/07-descomposicion-y-formas-normales.md).
+[](../../apuntes/08-descomposicion-y-formas-normales.md).
 
 ---
 
@@ -773,7 +773,7 @@ Ver la sección "Preguntas de repaso" del apunte
 ### Ejemplo 1: normalización por dependencias parciales
 
 Ver la sección "Ejemplo paso a paso" del apunte
-[](../../apuntes/07-descomposicion-y-formas-normales.md) (con
+[](../../apuntes/08-descomposicion-y-formas-normales.md) (con
 $R = (A, B, C, D, E, F)$ y $F = \{AB \to C;\ AD \to F;\ AC \to E\}$) y el
 algoritmo alternativo de síntesis a partir del recubrimiento minimal.
 
@@ -782,10 +782,10 @@ algoritmo alternativo de síntesis a partir del recubrimiento minimal.
 Dados $DF_1 = \{A \to B, B \to A, A \to C, A \to D\}$ y
 $DF_2 = \{A \to B, B \to A, B \to C, B \to D\}$, ver la sección "Equivalencia
 de conjuntos de dependencias" del apunte
-[](../../apuntes/06-dependencias-funcionales.md): resultan equivalentes.
+[](../../apuntes/07-dependencias-funcionales.md): resultan equivalentes.
 
 ### Ejemplo 3: recubrimiento minimal
 
 Dado $E = \{B \to A, D \to A, AB \to D\}$, el recubrimiento minimal es
 $\{D \to A, B \to D\}$ (ver la sección "Recubrimiento minimal" del apunte
-[](../../apuntes/06-dependencias-funcionales.md)).
+[](../../apuntes/07-dependencias-funcionales.md)).

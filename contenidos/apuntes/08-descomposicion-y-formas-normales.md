@@ -100,10 +100,10 @@ fila con **todas "$a$"**, la descomposición es sin pérdida de información.
 **Ejemplo 1.** $R = SAIP$, $R_1 = SA$, $R_2 = SIP$, $F = \{S \to A,\
 SI \to A\}$.
 
-|       | S     | A     | I        | P        |
-| ----- | ----- | ----- | -------- | -------- |
-| $SA$  | $a_1$ | $a_2$ | $b_{13}$ | $b_{14}$ |
-| $SIP$ | $a_1$ | $b_{22}$ | $a_3$ | $a_4$    |
+|       | S     | A        | I        | P        |
+| ----- | ----- | -------- | -------- | -------- |
+| $SA$  | $a_1$ | $a_2$    | $b_{13}$ | $b_{14}$ |
+| $SIP$ | $a_1$ | $b_{22}$ | $a_3$    | $a_4$    |
 
 Como $S \to A$ y las dos filas coinciden en $S$, se iguala $b_{22} = a_2$. Queda
 una fila de "$a$" (la de $SIP$), por lo tanto es una **buena descomposición**.
@@ -414,6 +414,13 @@ entonces debe aparecer la tupla $(S_1, P_1, J_1)$ en `SPJ`. Es decir, si:
 
 entonces $S_1$ está obligado a suministrar $P_1$ a $J_1$.
 
+Por ejemplo, en esta situación:
+
+- $S_1$ suministra $P_1$ y $P_2$, y tiene contrato con $J_1$ y $J_2$.
+- $S_2$ solo suministra $P_1$, y tiene contrato con $J_1$.
+- $J_2$ solo usa $P_1$.
+- $J_1$ usa $P_1$ y $P_2$.
+
 Esta restricción genera una situación de redundancia: si $S_1$ y $S_2$
 suministran $P_3$, y $J_1$ lo usa y se lo pide a $S_1$ (se agrega
 $(S_1, P_3, J_1)$), entonces se debe agregar también $(S_2, P_3, J_1)$.
@@ -425,14 +432,24 @@ original. Después de descomponer, cada una de las tres tablas queda en 5FN.
 
 ### 4.7. Resumen
 
-| Forma normal | Condición                                                          |
-| ------------ | ------------------------------------------------------------------ |
-| 1FN          | Todos los valores son atómicos.                                    |
-| 2FN          | 1FN y sin dependencias parciales de la clave.                      |
-| 3FN          | 2FN y sin dependencias transitivas ($X$ superclave o $A$ primo).   |
-| FNBC         | Todo determinante ($X$ de una DF no trivial) es superclave.        |
-| 4FN          | 3FN/FNBC y sin dependencias multivaluadas no triviales.            |
-| 5FN          | Toda dependencia de reunión es consecuencia de las claves.         |
+Históricamente, cada forma normal "más alta" surgió de remover un tipo de
+dependencia que la anterior todavía permitía:
+
+```mermaid
+flowchart LR
+    A["3FN<br/>(Codd, 1970)"] -->|"remover DF cuyo determinante<br/>no es clave candidata"| B["FNBC<br/>(1974)"]
+    B -->|"remover dependencias<br/>multivaluadas"| C["4FN<br/>(Fagin, 1977)"]
+    C -->|"remover dependencias<br/>de reunión"| D["5FN<br/>(Fagin, 1979)"]
+```
+
+| Forma normal | Condición                                                        |
+| ------------ | ---------------------------------------------------------------- |
+| 1FN          | Todos los valores son atómicos.                                  |
+| 2FN          | 1FN y sin dependencias parciales de la clave.                    |
+| 3FN          | 2FN y sin dependencias transitivas ($X$ superclave o $A$ primo). |
+| FNBC         | Todo determinante ($X$ de una DF no trivial) es superclave.      |
+| 4FN          | 3FN/FNBC y sin dependencias multivaluadas no triviales.          |
+| 5FN          | Toda dependencia de reunión es consecuencia de las claves.       |
 
 Cada forma normal más alta implica las anteriores: 5FN $\Rightarrow$ 4FN
 $\Rightarrow$ FNBC $\Rightarrow$ 3FN $\Rightarrow$ 2FN $\Rightarrow$ 1FN.
@@ -452,14 +469,14 @@ es posible, sin pérdida de dependencias.
 los atributos $A$ a $L$ (se omite la $F$ para no confundirla con el conjunto de
 dependencias):
 
-| Letra | Atributo              | Letra | Atributo              |
-| ----- | --------------------- | ----- | --------------------- |
-| $A$   | `empleado_id`         | $H$   | `oficina_nro`         |
-| $B$   | `fecha_inicio`        | $I$   | `proyecto_nombre`     |
-| $C$   | `proyecto_nro`        | $J$   | `departamento_nro`    |
-| $D$   | `fecha_fin`           | $K$   | `departamento_nombre` |
-| $E$   | `empleado_nombre`     | $L$   | `gerente_id`          |
-| $G$   | `telefono_nro`        |       |                       |
+| Letra | Atributo          | Letra | Atributo              |
+| ----- | ----------------- | ----- | --------------------- |
+| $A$   | `empleado_id`     | $H$   | `oficina_nro`         |
+| $B$   | `fecha_inicio`    | $I$   | `proyecto_nombre`     |
+| $C$   | `proyecto_nro`    | $J$   | `departamento_nro`    |
+| $D$   | `fecha_fin`       | $K$   | `departamento_nombre` |
+| $E$   | `empleado_nombre` | $L$   | `gerente_id`          |
+| $G$   | `telefono_nro`    |       |                       |
 
 Las dependencias son
 $F = \{AB \to CD;\ A \to CEGHJ;\ G \to H;\ C \to BDI;\ J \to KL;\ L \to J\}$.
@@ -544,8 +561,8 @@ erDiagram
 Otro algoritmo, que garantiza 3FN sin pérdida de información ni de
 dependencias:
 
-1. Hallar un **recubrimiento minimal** de las dependencias funcionales (ver el
-   apunte anterior). Todas las dependencias son elementales: plenas (no
+1. Hallar un **recubrimiento minimal** de las dependencias funcionales (ver
+   [](./07-dependencias-funcionales.md)). Todas las dependencias son elementales: plenas (no
    parciales), no triviales y con un único atributo implicado; no existen
    atributos extraños ($A$ es extraño en $X \to Y$ si $(X - A) \to Y$ también
    vale); y no existe ninguna dependencia redundante.

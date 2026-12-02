@@ -18,11 +18,16 @@ project:
       children:
         - file: contenidos/apuntes/01-modelo-de-datos.md
         - file: contenidos/apuntes/02-modelo-entidad-relacion.md
-        - file: contenidos/apuntes/03-sql-creacion-actualizacion-integridad-de-la-base-de-datos.md
-        - file: contenidos/apuntes/04-sql-consultas.md
-        - file: contenidos/apuntes/05-nociones-de-algebra-relacional-optimizacion.md
-        - file: contenidos/apuntes/06-dependencias-funcionales.md
-        - file: contenidos/apuntes/07-descomposicion-y-formas-normales.md
+        - file: contenidos/apuntes/03-sistema-gestor-de-base-de-datos.md
+        - file: contenidos/apuntes/04-sql-creacion-actualizacion-integridad-de-la-base-de-datos.md
+        - file: contenidos/apuntes/05-sql-consultas.md
+        - file: contenidos/apuntes/06-nociones-de-algebra-relacional-optimizacion.md
+        - file: contenidos/apuntes/07-dependencias-funcionales.md
+        - file: contenidos/apuntes/08-descomposicion-y-formas-normales.md
+        - file: contenidos/apuntes/09-transacciones-y-concurrencia.md
+        - file: contenidos/apuntes/10-recuperacion-privacidad-y-seguridad.md
+        - file: contenidos/apuntes/11-data-warehouse-bdoo-y-bd-distribuidas.md
+        - file: contenidos/apuntes/12-informacion-no-estructurada-y-nuevas-tendencias.md
     - title: Materiales
       children:
         - title: Ejercicios

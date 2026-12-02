@@ -5,8 +5,8 @@ title: Parcial de Normalización — Tema 2
 # Parcial de Normalización: Tema 2
 
 Consignas del Tema 2 del parcial de normalización (2025). Ver los apuntes
-[](../../apuntes/06-dependencias-funcionales.md) y
-[](../../apuntes/07-descomposicion-y-formas-normales.md) para la teoría.
+[](../../apuntes/07-dependencias-funcionales.md) y
+[](../../apuntes/08-descomposicion-y-formas-normales.md) para la teoría.
 
 > Nota: en el original aparecía `M->KM` (dependencia trivial); por analogía con
 > el Tema 4 se corrigió a $M \to K$. También se corrigió "3FHBC" por "3FNBC" y

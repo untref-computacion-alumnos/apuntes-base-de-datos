@@ -131,13 +131,13 @@ puede haber hermanos.
 
 Dado un enunciado, cada regla de negocio se traduce en una DF:
 
-| Regla de negocio                                      | Dependencia funcional                                  |
-| ----------------------------------------------------- | ------------------------------------------------------ |
-| Todo vendedor tiene uno y solo un nombre.             | `vendedor_id` $\to$ `vendedor_nombre`                  |
-| Todo gerente tiene uno y solo un nombre.              | `gerente_id` $\to$ `gerente_nombre`                    |
-| Todo producto tiene una y solo una descripción.       | `producto_numero` $\to$ `producto_descripcion`         |
-| Todo gerente asigna cada producto a un solo vendedor. | `gerente_id, producto_numero` $\to$ `vendedor_id`      |
-| Cada vendedor trabaja para uno y solo un gerente.     | `vendedor_id` $\to$ `gerente_id`                       |
+| Regla de negocio                                      | Dependencia funcional                             |
+| ----------------------------------------------------- | ------------------------------------------------- |
+| Todo vendedor tiene uno y solo un nombre.             | `vendedor_id` $\to$ `vendedor_nombre`             |
+| Todo gerente tiene uno y solo un nombre.              | `gerente_id` $\to$ `gerente_nombre`               |
+| Todo producto tiene una y solo una descripción.       | `producto_numero` $\to$ `producto_descripcion`    |
+| Todo gerente asigna cada producto a un solo vendedor. | `gerente_id, producto_numero` $\to$ `vendedor_id` |
+| Cada vendedor trabaja para uno y solo un gerente.     | `vendedor_id` $\to$ `gerente_id`                  |
 
 Otro ejemplo, el de una empresa de alquiler de vehículos:
 

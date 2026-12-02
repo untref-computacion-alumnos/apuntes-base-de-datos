@@ -46,9 +46,9 @@ La mayoría de los ejemplos de este apunte usan el siguiente esquema:
 
 ```mermaid
 erDiagram
-    duenios ||--o{ PERTENENCIAS : posee
+    DUENIOS ||--o{ PERTENENCIAS : posee
     LISTAS ||--o{ PERTENENCIAS : "es el ítem de"
-    duenios {
+    DUENIOS {
         int duenio_id PK
         string apellido
         string nombre
@@ -76,12 +76,12 @@ erDiagram
 **`pertenencias`**
 
 | duenio_id | item       |
-| -------- | ---------- |
-| 02       | Mesa       |
-| 02       | Escritorio |
-| 21       | Silla      |
-| 21       | Mesa       |
-| 15       | Espejo     |
+| --------- | ---------- |
+| 02        | Mesa       |
+| 02        | Escritorio |
+| 21        | Silla      |
+| 21        | Mesa       |
+| 15        | Espejo     |
 
 **`listas`**
 
@@ -119,8 +119,8 @@ WHERE nombre = 'Juana';
 Resultado:
 
 | duenio_id | apellido | nombre |
-| -------- | -------- | ------ |
-| 21       | Akins    | Juana  |
+| --------- | -------- | ------ |
+| 21        | Akins    | Juana  |
 
 - **Operadores entre campos:** `=`, `<>` o `!=` (distinto de), `<`, `>`, `<=`,
   `>=`.
@@ -503,6 +503,14 @@ ORDER BY
 - En el `GROUP BY` deben aparecer todos los campos del `SELECT` que no sean
   funciones de grupo (agregados).
 
+```{warning} GROUP BY estándar
+MySQL extiende el uso de `GROUP BY` y permite poner en el `SELECT` columnas o
+cálculos que no aparecen en el `GROUP BY` (por ejemplo, agrupar solo por
+`orden.cliente_id` y mostrar igual `cliente.nombre`). En SQL estándar eso no
+es válido: hay que agregar `cliente.nombre` al `GROUP BY`. **Para prácticas y
+parciales se usa SQL estándar.**
+```
+
 **Funciones de grupo** (estándar, comunes a todos los SGBD):
 
 | Función                 | Descripción                                                                                                        |
@@ -525,7 +533,7 @@ FROM duenios AS d
 GROUP BY
     d.nombre,
     d.apellido
-HAVING COUNT(d.*) > 1;
+HAVING COUNT(*) > 1;
 ```
 
 ## 12. `OUTER JOIN`
@@ -695,6 +703,43 @@ mientras que en el `ON` se aplica antes, y eso cambia qué filas de `tablas_1`
 sobreviven.
 ```
 
+**Ejemplo con datos.** Sean:
+
+`tablas_1`
+
+| id  | nombre | columna_1 |
+| --- | ------ | --------- |
+| 1   | Juan   | 10        |
+| 2   | Ana    | 20        |
+| 3   | Pedro  | 30        |
+| 4   | Laura  | 40        |
+
+`tablas_2`
+
+| id  | columna_1 | columna_3 | columna_x |
+| --- | --------- | --------- | --------- |
+| 101 | 10        | aaa       | X-Juan    |
+| 102 | 20        | bbb       | X-Ana     |
+| 103 | 30        | aaa       | X-Pedro   |
+
+La consulta 1 (filtro en el `WHERE`) devuelve solo las filas cuyo `columna_3`
+es `'aaa'`; Ana y Laura desaparecen, aunque sea un `LEFT JOIN`:
+
+| id  | nombre | columna_1 | columna_x |
+| --- | ------ | --------- | --------- |
+| 1   | Juan   | 10        | X-Juan    |
+| 3   | Pedro  | 30        | X-Pedro   |
+
+La consulta 2 (filtro en el `ON`) conserva todas las filas de `tablas_1`, y
+deja en `NULL` las que no tienen pareja que cumpla la condición:
+
+| id  | nombre | columna_1 | columna_x |
+| --- | ------ | --------- | --------- |
+| 1   | Juan   | 10        | X-Juan    |
+| 2   | Ana    | 20        | NULL      |
+| 3   | Pedro  | 30        | X-Pedro   |
+| 4   | Laura  | 40        | NULL      |
+
 **Sintaxis Informix** (`OUTER`) y su equivalente con `JOIN`:
 
 ```sql
@@ -725,6 +770,13 @@ INNER JOIN tablas_3 AS t3
 > (`INNER`) entre `tablas_2` y `tablas_3`; si en el resultado no existe la fila
 > con `t2.nnn = t3.nnn`, deja `t2.aaa` y `t3.bbb` en `NULL`.
 
+```{warning} Cuidado
+En la versión con `JOIN`, aunque el primer `JOIN` sea `LEFT JOIN`, el
+`INNER JOIN` posterior puede hacer que en la práctica se pierdan las filas de
+`tablas_1` que no tienen correspondencia en `tablas_2` (ver el ejemplo con
+datos más abajo).
+```
+
 ```sql
 -- INFORMIX
 SELECT
@@ -751,7 +803,7 @@ LEFT JOIN tablas_3 AS t3
 
 > Hace el JOIN común entre `tablas_1` y `tablas_2` (puede no traer todas las
 > filas de esas tablas), y a esas filas del resultado, si existe `t3.nnnn =
-> t2.nnnn`, les agrega `t3.bbb`; si no, lo deja en `NULL`.
+t2.nnnn`, les agrega `t3.bbb`; si no, lo deja en `NULL`.
 
 **Tres variantes combinadas:**
 
@@ -794,6 +846,53 @@ LEFT JOIN tablas_3 AS t3
     ON t2.columna_2 = t3.columna_2;
 ```
 
+**Ejemplo con datos.** Sean `tablas_1` con las mismas filas de antes (Juan,
+Ana, Pedro y Laura) y:
+
+`tablas_2`
+
+| id  | aaa          | columna_1 | columna_2 |
+| --- | ------------ | --------- | --------- |
+| 101 | Cuenta Juan  | 10        | 100       |
+| 102 | Cuenta Ana   | 20        | 200       |
+| 103 | Cuenta Pedro | 30        | 300       |
+
+`tablas_3`
+
+| columna_2 | bbb                  |
+| --------- | -------------------- |
+| 100       | Sucursal Norte       |
+| 200       | Sucursal Sur         |
+| 999       | Sucursal inexistente |
+
+Resultado de la variante 1 (`LEFT` y después `INNER`): el `INNER JOIN` final
+descarta a Pedro (su `columna_2 = 300` no está en `tablas_3`) y a Laura (no
+tiene cuenta):
+
+| id  | nombre | columna_1 | aaa         | bbb            |
+| --- | ------ | --------- | ----------- | -------------- |
+| 1   | Juan   | 10        | Cuenta Juan | Sucursal Norte |
+| 2   | Ana    | 20        | Cuenta Ana  | Sucursal Sur   |
+
+Resultado de la variante 2 (`INNER` y después `LEFT`): Laura no aparece porque
+no tiene cuenta, pero Pedro sí, con `NULL` en la sucursal:
+
+| id  | nombre | columna_1 | aaa          | bbb            |
+| --- | ------ | --------- | ------------ | -------------- |
+| 1   | Juan   | 10        | Cuenta Juan  | Sucursal Norte |
+| 2   | Ana    | 20        | Cuenta Ana   | Sucursal Sur   |
+| 3   | Pedro  | 30        | Cuenta Pedro | NULL           |
+
+Resultado de la variante 3 (`LEFT` y `LEFT`): aparecen todas las filas de
+`tablas_1`:
+
+| id  | nombre | columna_1 | aaa          | bbb            |
+| --- | ------ | --------- | ------------ | -------------- |
+| 1   | Juan   | 10        | Cuenta Juan  | Sucursal Norte |
+| 2   | Ana    | 20        | Cuenta Ana   | Sucursal Sur   |
+| 3   | Pedro  | 30        | Cuenta Pedro | NULL           |
+| 4   | Laura  | 40        | NULL         | NULL           |
+
 ## 15. SQL avanzado - `CASE` (ejemplo DB2)
 
 ```mermaid
@@ -832,5 +931,25 @@ SELECT
     END AS diferencia
 FROM empleados AS e
 WHERE e.departamento_id = 'D11'
-ORDER BY e.diferencia;
+ORDER BY diferencia;
+```
+
+---
+
+## 16. Preguntas de repaso
+
+1. Indicar cuál de las siguientes afirmaciones es verdadera:
+   - a) A veces no es posible la unión de tablas.
+   - b) El lenguaje SQL es no procedural.
+   - c) Una sentencia de SQL solo puede contener campos de tablas que están en
+     la cláusula `FROM`.
+   - d) Todas las anteriores.
+2. ¿Cuál es la diferencia entre `WHERE` y `HAVING`?
+3. ¿Qué diferencia hay entre poner una condición sobre la tabla derecha de un
+   `LEFT JOIN` en el `WHERE` o en el `ON`?
+
+```{seealso} Práctica
+Para practicar, ver el
+[](../materiales/trabajos-practicos/trabajo-practico-sakila.md) y los
+exámenes de la sección Materiales.
 ```

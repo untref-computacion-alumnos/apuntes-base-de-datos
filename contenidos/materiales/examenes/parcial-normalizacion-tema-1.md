@@ -5,8 +5,8 @@ title: Parcial de Normalización — Tema 1
 # Parcial de Normalización: Tema 1
 
 Consignas del Tema 1 del parcial de normalización (2025). Ver los apuntes
-[](../../apuntes/06-dependencias-funcionales.md) y
-[](../../apuntes/07-descomposicion-y-formas-normales.md) para la teoría.
+[](../../apuntes/07-dependencias-funcionales.md) y
+[](../../apuntes/08-descomposicion-y-formas-normales.md) para la teoría.
 
 ## Consignas
 

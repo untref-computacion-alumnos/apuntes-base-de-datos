@@ -226,8 +226,8 @@ tratar a `TrabajaEn` como una "caja" (una entidad compuesta) y relacionarla de
 forma binaria con `Gerente`.
 
 Este mecanismo es la contraparte, en el modelo E-R, de la relación **PART-OF**
-("formado por") mencionada como mecanismo general de abstracción en [Modelo de
-Datos 10.3](01-modelo-de-datos.md): la agregación arma una unidad de orden
+("formado por") mencionada como mecanismo general de abstracción en
+[](#mecanismos-de-abstraccion): la agregación arma una unidad de orden
 superior a partir de una relación y sus participantes, del mismo modo en que
 un `Auto` se arma agregando `Motor`, `Chasis`, etc.
 
@@ -244,7 +244,7 @@ usadas son:
    multivaluados se llevan a una tabla aparte, ver punto 5). La clave de la
    entidad pasa a ser la **clave primaria** de la tabla.
 2. **Conjunto de entidades débil:** Una tabla que incluye sus propios
-  atributos, más los atributos de la clave primaria de su entidad fuerte (que
+   atributos, más los atributos de la clave primaria de su entidad fuerte (que
    además queda como **clave foránea**). La clave primaria de la tabla es la
    combinación de ambas.
 3. **Relación $1:1$:** Se puede resolver agregando la clave primaria de una de
@@ -285,8 +285,30 @@ usadas son:
    referencia como clave foránea desde la relación de orden superior.
 
 ```{note} Nota
-Esta traducción es exactamente el "diseño lógico" (paso 4) de las fases de diseño de una base de datos que se describen en [Modelo de Datos 10.1](01-modelo-de-datos.md).
+Esta traducción es exactamente el "diseño lógico" (paso 4) de las fases de
+diseño de una base de datos que se describen en [](#fases-del-diseno).
 ```
+
+### 8.1. De UML al modelo relacional
+
+Cuando el esquema conceptual se expresa con un diagrama de clases UML en lugar
+de un DER, la traducción sigue la misma lógica:
+
+- Cada **clase** se traduce a una tabla.
+- Cada **atributo** se traduce a una columna de esa tabla.
+- Una **instancia** de una clase representa una tupla de la tabla.
+- Una asociación **muchos a muchos** se traduce como una tabla.
+- Una asociación **uno a muchos** se implementa a través de claves foráneas.
+
+Una asociación de **herencia** (tipo/subtipo, o clase/subclase) se puede
+traducir de dos formas, equivalentes a dos de las estrategias del punto 8
+anterior:
+
+- **Traducción vertical (con una tabla separada):** los atributos de la
+  superclase y los de cada subclase van a tablas diferentes.
+- **Traducción horizontal (con columnas duplicadas):** no hay tabla para la
+  superclase; cada subclase se traduce a una tabla que contiene sus propios
+  atributos más los de la superclase.
 
 ---
 

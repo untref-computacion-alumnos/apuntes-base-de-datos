@@ -12,7 +12,7 @@ Para cada uno de los ejercicios siguientes:
 > No se solicita hacer las tablas, por lo tanto **no hay ID** (no se agregan
 > identificadores artificiales).
 
-Ver el apunte [](../../apuntes/06-dependencias-funcionales.md) para la teoría.
+Ver el apunte [](../../apuntes/07-dependencias-funcionales.md) para la teoría.
 
 ## Consignas
 

@@ -8,8 +8,8 @@ Esta guía resume el orden de resolución que usan los parciales de normalizaci�
 y el [](ejercicio-9.md). Está basada en una resolución entregada y aprobada,
 que tiene la ventaja de ser mecánica: siempre se hacen los mismos pasos, en el
 mismo orden, y cada resultado sale del anterior. Para la teoría ver
-[](../../apuntes/06-dependencias-funcionales.md) y
-[](../../apuntes/07-descomposicion-y-formas-normales.md).
+[](../../apuntes/07-dependencias-funcionales.md) y
+[](../../apuntes/08-descomposicion-y-formas-normales.md).
 
 Si solo se necesita saber en qué forma normal está una relación o cómo
 llevarla a otra, ver [](instructivo-formas-normales.md).

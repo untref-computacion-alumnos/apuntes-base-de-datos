@@ -5,8 +5,8 @@ title: Parcial de Normalización — Tema 4
 # Parcial de Normalización: Tema 4
 
 Consignas del Tema 4 del parcial de normalización (2025). Ver los apuntes
-[](../../apuntes/06-dependencias-funcionales.md) y
-[](../../apuntes/07-descomposicion-y-formas-normales.md) para la teoría.
+[](../../apuntes/07-dependencias-funcionales.md) y
+[](../../apuntes/08-descomposicion-y-formas-normales.md) para la teoría.
 
 > Nota: en el original aparecía `O->NO` (dependencia trivial en parte); por
 > analogía con el Tema 2 se corrigió a $O \to N$.

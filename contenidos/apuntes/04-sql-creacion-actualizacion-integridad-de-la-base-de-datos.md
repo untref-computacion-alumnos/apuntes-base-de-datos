@@ -8,7 +8,7 @@ funciones clásicas de un SGBD:
 - **DDL (_Data Definition Language_):** `CREATE`, `ALTER`, `DROP`, define y
   modifica la estructura (el esquema) de la base de datos.
 - **DML (_Data Manipulation Language_):** `INSERT`, `DELETE`, `UPDATE` (y
-  `SELECT`, manipula los datos que viven dentro de esa estructura.
+  `SELECT`), manipula los datos que viven dentro de esa estructura.
 - **DCL (_Data Control Language_):** `GRANT`, `REVOKE`, controla permisos.
 
 ---
@@ -75,7 +75,9 @@ resultado de una consulta al que se le asigna un nombre, una relación
 _snapshot_ que puede usarse en otras consultas y en la definición de otras
 vistas. Las consultas sobre una vista se evalúan como una modificación de la
 consulta que la define; algunas vistas son modificables (aceptan
-`INSERT`/`UPDATE`/`DELETE`) y otras no.
+`INSERT`/`UPDATE`/`DELETE`) y otras no. Las vistas también son una herramienta
+de privacidad, porque permiten mostrar a cada usuario solo una parte de los
+datos (ver [](#vistas-with-check-option)).
 
 ### 2.2. `ALTER TABLE` / `DROP TABLE`
 
@@ -113,6 +115,8 @@ DROP TABLE estudiantes CASCADE;
 
 ---
 
+(sql-constraints)=
+
 ## 3. Constraints (restricciones de integridad)
 
 Los _constraints_ expresan reglas que no se pueden capturar solo con la
@@ -127,6 +131,20 @@ Vale la pena distinguir dos ideas relacionadas:
 
 - **Integridad:** El modelo refleja bien la realidad.
 - **Consistencia:** El modelo no tiene conflictos internos.
+
+Las herramientas del SGBD orientadas a la integridad son tres:
+
+- **Comprobar**, frente a cada actualización, las restricciones de integridad
+  del esquema (lo que se ve en esta sección).
+- **Controlar la ejecución correcta** de las actualizaciones en un entorno
+  concurrente (ver [](./09-transacciones-y-concurrencia.md)).
+- **Recuperar** (reconstruir) la base de datos en caso de pérdidas o accidentes
+  (ver [](./10-recuperacion-privacidad-y-seguridad.md)).
+
+En [](#restricciones-clasificacion) se clasifican estas restricciones desde el
+punto de vista del modelo de datos: `PRIMARY KEY`, `FOREIGN KEY` y `NOT NULL`
+son restricciones de condición específica, `CHECK` es de verificación, y los
+_triggers_ y _stored procedures_ son de acción general.
 
 **Tipos de constraints habituales:**
 
@@ -154,12 +172,16 @@ CHECK (expresion_condicional)
 
 - `ON DELETE` / `ON UPDATE` definen qué pasa con las filas que referencian a
   una fila borrada o modificada: `CASCADE` propaga el borrado/cambio, `SET
-  DEFAULT` pone el valor por defecto, y `SET NULL` deja la referencia en
+DEFAULT` pone el valor por defecto, y `SET NULL` deja la referencia en
   `NULL`.
 
 ### 3.2. Ejemplos por SGBD
 
-**Postgres** (claves primaria y foránea inline):
+::::{tab-set}
+
+:::{tab-item} PostgreSQL
+
+Claves primaria y foránea inline:
 
 ```sql
 CREATE TABLE autores (
@@ -169,7 +191,11 @@ CREATE TABLE autores (
 );
 ```
 
-**SQL Server** (constraints agregados con `ALTER TABLE`):
+:::
+
+:::{tab-item} SQL Server
+
+Constraints agregados con `ALTER TABLE`:
 
 ```sql
 ALTER TABLE clientes
@@ -196,8 +222,11 @@ CHECK (DATEDIFF(yyyy, fecha_nacimiento, fecha_contratacion) > 17);
 > valores ya existentes en la tabla, a menos que se use la palabra clave
 > `WITH NOCHECK`.
 
-**Informix** (_constraints_ con nombre, y a nivel de columna vs. a nivel de
-)tabla:
+:::
+
+:::{tab-item} Informix
+
+_Constraints_ con nombre, y a nivel de columna vs. a nivel de tabla:
 
 ```sql
 ALTER TABLE clientes ADD CONSTRAINT UNIQUE (apellido, nombre);
@@ -219,7 +248,11 @@ CREATE TABLE balances (
 );
 ```
 
-**MySQL** (valor por defecto calculado):
+:::
+
+:::{tab-item} MySQL
+
+Valor por defecto calculado:
 
 ```sql
 CREATE TABLE eventos (
@@ -229,7 +262,11 @@ CREATE TABLE eventos (
 );
 ```
 
-**Oracle** (_constraint_ con nombre propio, y cómo deshabilitarlo):
+:::
+
+:::{tab-item} Oracle
+
+_Constraint_ con nombre propio, y cómo deshabilitarlo:
 
 ```sql
 CREATE TABLE proveedores (
@@ -240,6 +277,10 @@ CREATE TABLE proveedores (
 
 ALTER TABLE proveedores DISABLE CONSTRAINT ck_proveedores_id;
 ```
+
+:::
+
+::::
 
 ### 3.3. DDL más avanzado, por SGBD
 
@@ -302,7 +343,11 @@ WITH NO DATA;
   - Agregar o quitar atributos.
   - Agregar o quitar restricciones de integridad.
   - etc.
-- **`DROP TABLE`:** Permite eliminar una tabla.
+- **`DROP TABLE`:** Permite eliminar una tabla (su estructura y todo su
+  contenido) del catálogo de la base de datos.
+- **`TRUNCATE TABLE`:** Borra todo el contenido de una tabla sin bloquear fila
+  por fila, por lo que es más rápido que un `DELETE` sin `WHERE`. No admite
+  `WHERE`, y en algunos SGBD no se puede revertir.
 
 ---
 
@@ -374,7 +419,8 @@ WHERE ds.dia = 'MARTES';
 
 Como hace falta un `SELECT` con dos tablas, en el `WHERE` (o en el `ON`) aparece
 la condición de "join" sobre el campo que las relaciona, además de la condición
-sobre el día.
+sobre el día. `iv` y `ds` son **alias**: solo se pueden usar, en lugar del
+nombre de las tablas, dentro de la consulta que los define en el `FROM`.
 
 ### 4.2. `DELETE`
 
@@ -540,3 +586,16 @@ de integridad que es prácticamente imposible de expresar en el esquema mismo (n
 hay forma de decir "todo `saldo` insertado debe ser $\geq 0$, y si no lo es,
 corregirlo automáticamente" con `PRIMARY KEY`, `FOREIGN KEY` o `CHECK`), y que
 en la práctica se resuelve con código activo dentro de la propia base de datos.
+
+---
+
+## 6. Preguntas de repaso
+
+1. ¿Cómo se implementan en el modelo relacional algunas restricciones de
+   integridad?
+2. ¿Qué son las vistas? ¿Para qué se utilizan? ¿En qué se diferencian de una
+   consulta?
+3. Después de borrar filas de una tabla con `DELETE`, ¿se borran también las
+   filas relacionadas de otras tablas? ¿De qué depende?
+4. ¿Qué pasa si un `UPDATE` no tiene `WHERE`?
+5. ¿Cuál es la diferencia entre un _trigger_ y un _stored procedure_?
